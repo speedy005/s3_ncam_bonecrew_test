@@ -1,0 +1,16 @@
+NCam SpeedyNitro
+
+s3 – Versionsanzeige, Startlogo und Aufruf des Updaters
+VERSION – Zentrale Versionsnummer
+ncam_speedy_day.png – Originales NCam-Speedy_Dany-Logo im Projektstamm
+support/functions/_logos – NCam-Logo, dynamische Fenster und Scrollanzeige
+support/functions/_misc – Menüs, Filterbeschriftungen und Versionsanzeige
+support/functions/_plugin_update_toolchain – Lesbare Überschriften
+support/functions/_toolchain – Variable Dialoggrößen und Darstellung der externen Konfiguration
+support/functions/_update – Aufruf und Protokollierung des NCam-Updates
+support/s3-config-dialog.sh – Darstellung der externen Checklisten
+support/s3-log-view.py – Umbruch langer Logzeilen
+support/s3-logo.ps1 – Proportionale Skalierung und transparente Sixel-Ausgabe
+support/s3-update.py – NCam-Update von master mit Versionsprüfung, Sicherung und Konfliktschutz
+support/speedynitro.dialogrc – Farben, Rahmen und Auswahlmarkierung
+AENDERUNGEN.txt – Dateiübersicht

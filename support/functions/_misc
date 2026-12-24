@@ -10,7 +10,10 @@ _nl(){
 	printf "$rs_\n"
 }
 _set_dialog_types(){
-	gui="$(type -pf dialog)"
+	: "${txt_search:=Filter}" "${txt_search_machine:=Toolchain-Filter}"
+	_s3_dialogrc="$sdir/speedynitro.dialogrc"
+	_s3_dialog_bin="$(type -pf dialog)"
+	gui=_s3_logo_menu
 	st_="--stdout"
 	ib_="--infobox"
 	ip_="--inputbox"
@@ -19,7 +22,14 @@ _set_dialog_types(){
 	rl_="--radiolist"
 	bt_="--backtitle"
 	pb_="--progressbox"
-	title_="SIMPLEBUILD3 $(version | tr '\n' ' ')"
+	title_="/// SpeedyNitro   /   NCam  $(version | tr '\n' ' ')"
+	title_="${title_%% by *}"
+    _s3_rgb_theme=''
+    if [[ $_s3_dialogrc == "$sdir/speedynitro.dialogrc" &&
+          ( ${COLORTERM:-} == truecolor || ${COLORTERM:-} == 24bit || -n ${WT_SESSION:-} ) &&
+          ${TERM:-} == *256color* ]]; then
+        _s3_rgb_theme=$(_s3_fixed_margin palette 2>/dev/null) || _s3_rgb_theme=''
+    fi
 }
 cedit(){
 	s3cfg_menu
@@ -259,7 +269,7 @@ _init_menu(){
 }
 _select_menu(){
 	revision_="$($(USEGIT) && printf "$(COMMIT)" || printf "r$(REVISION)")"
-	_menutext="Simplebuild3 $(version | head -n1 | awk '{print $1}')\n $(REVISION)$($(USEGIT) && printf " @ $(COMMIT) @ $(BRANCH)" || printf " on $(BRANCH)")"
+	_menutext="NCam Build Tool   //   S3 Simplebuild  $(version | head -n1 | awk '{print $1}')\n REV  $(REVISION)$($(USEGIT) && printf "   /   $(COMMIT)   /   $(BRANCH)" || printf " on $(BRANCH)")"
 	smenu=$(
 	"$gui" "$st_" "$bt_" "$title_" "$nc_" --title "-[ $txt_start_menu$(REPOIDENT) ]-" --menu "\n $_menutext" 15 55 7 "Continue" "$txt_firstmenu_continue $revision_" "CHANGE" "$txt_firstmenu_chose" "CEDIT" "$txt_firstmenu_cedit" "TCUPDATE" "$txt_firstmenu_tcupdate" "LANG" "$txt_firstmenu_lang" "EXIT" "$txt_firstmenu_exit")
 	[ $? = 255 ] && _select_menu
@@ -268,7 +278,7 @@ _select_menu(){
 		Continue)
 					if [ ! -f "${repodir}/config.sh" ]
 					then
-						"$gui" "$st_" "$bt_" "$title_" --infobox "\n  $txt_no ncam-${REPO} $txt_found" 5 35
+						"$gui" "$st_" "$bt_" "$title_" --colors --infobox "\n\Z1\Zb  $txt_no ncam-${REPO} $txt_found\Zn" 5 35
 						sleep 2
 						_select_menu
 					else
@@ -634,7 +644,7 @@ _stapi_select(){
 
 		save_config
 	else
-		"$gui" "$st_" --title "STAPI INFO" --msgbox "NOT for $_toolchainname" 0 0
+		"$gui" "$st_" --title "STAPI INFO" --colors --msgbox "\Z1\ZbNOT for $_toolchainname\Zn" 0 0
 		_toolchain_config_menu
 	fi
 }

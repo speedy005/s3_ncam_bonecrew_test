@@ -29,6 +29,31 @@ configdir="$sdir/configs"
      tdir="$sdir/translation"
  tccfgdir="$sdir/toolchains.cfg"
 
+# VERSION belongs to the release, never to the local Git history.
+if [[ -f "$workdir/VERSION" ]]; then
+    s3_release=$(<"$workdir/VERSION")
+    if [[ -f "$sdir/.s3-update/pending.json" ]]; then
+        s3_release=$(git --git-dir="$sdir/.s3-update" show refs/s3/installed:VERSION 2>/dev/null || printf '%s' '2026.12.1')
+    fi
+    if [[ ${s3_release%$'\r'} =~ ^([0-9]{4}\.(0[1-9]|1[0-2]))\.([1-9][0-9]*)$ ]]; then
+        SIMPLEVERSION=${BASH_REMATCH[1]}
+        VERSIONCOUNTER=${BASH_REMATCH[3]}
+    fi
+    unset s3_release
+fi
+
+# Do not migrate files, normalize user URLs or initialize builds before an update.
+if [[ ${1:-} == update_me ]]; then
+    for module in _ansi _logos _misc _git _repo _update; do
+        source "$fdir/$module" || exit 1
+    done
+    initializeANSI
+    repodir="$workdir/ncam-git"
+    trunkurl=$(git -C "$repodir" config --get remote.origin.url 2>/dev/null || true)
+    update_me
+    exit $?
+fi
+
 # create folders
 mkdir -p "$tcdir/native/bin" 2>/dev/null
 mkdir -p $sdir/{archive,binaries,downloads,software,logs,patches,backup_repo,menu_save} 2>/dev/null
@@ -231,6 +256,7 @@ else
 			menu)
 				if [ ! -n "$2" ]
 				then
+					[[ -t 1 ]] && _s3_logo_start
 					_dialog_checkout
 				else
 					_dialog_checkout "$2"
